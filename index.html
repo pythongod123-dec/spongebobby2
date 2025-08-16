@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spongebobyy — Fixed & Chatty</title>
+<style>
+  :root{
+    --bg:#061826;
+    --panel:#082a3b;
+    --accent:#ffd54f;
+    --muted:#9fb7c9;
+    --card:#0b3146;
+    --bubble-user:#163447;
+    --bubble-bot:#07689f;
+    --spongebob:#ffe15a;
+    --text:#eef6fb;
+  }
+  body{margin:0;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:var(--text);display:flex;align-items:center;justify-content:center;height:100vh}
+  .app{width:96%;max-width:1100px;height:92vh;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:360px 1fr;background:var(--panel);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  .sidebar{padding:16px;border-right:1px solid rgba(255,255,255,.03);display:flex;flex-direction:column;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:48px;height:48px;border-radius:50%;background:url('https://i.ibb.co/zW8YkwCK/Aspose-Words-8838a7c6-5c7c-4e5f-ab4f-e52ece169675-001.jpg') center/cover no-repeat;}
+  .title{font-weight:800;font-size:18px}
+  .desc{color:var(--muted);font-size:13px}
+  .chat-area{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+  .bubble{max-width:75%;padding:12px 14px;border-radius:12px;white-space:pre-wrap}
+  .bubble.user{align-self:flex-end;background:var(--bubble-user);}
+  .bubble.bot{align-self:flex-start;background:var(--bubble-bot);color:white}
+  .controls-row{padding:12px;border-top:1px solid rgba(255,255,255,.03);display:flex;gap:8px;align-items:center}
+  input[type="text"]{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.04);background:transparent;color:var(--text)}
+  .btn{padding:12px 24px;background:var(--accent);border:none;border-radius:10px;font-weight:bold;cursor:pointer;color:black;}
+  .custom-color{margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div class="title">Spongebobyy</div>
+        <div class="desc">Your chatty math & SpongeBob buddy</div>
+      </div>
+    </div>
+    <div class="controls-row">
+      <input type="color" id="bgColorPicker" class="custom-color" title="Pick background color" />
+      <label for="bgColorPicker">Background</label>
+    </div>
+    <div class="history" id="historyList"></div>
+  </aside>
+  <main class="main">
+    <div class="chat-area" id="chatArea"></div>
+    <div class="controls-row">
+      <input id="userInput" type="text" placeholder="Ask math, chat, or SpongeBob questions..." />
+      <button id="sendBtn" class="btn">Send</button>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/lib/browser/math.js"></script>
+<script>
+const chatArea = document.getElementById('chatArea');
+const inputEl = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const bgPicker = document.getElementById('bgColorPicker');
+
+bgPicker.addEventListener('input',()=>{ document.body.style.background=bgPicker.value; document.documentElement.style.setProperty('--bg', bgPicker.value); });
+
+function addMessage(role,text){
+  const b=document.createElement('div'); b.className='bubble '+role; b.textContent=text; chatArea.appendChild(b); chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+function isMath(text){ return /[0-9+\-*/^()]/.test(text); }
+function isEquation(text){ return /[a-zA-Z]+\s*=/.test(text); }
+
+sendBtn.onclick = ()=>{ const txt=inputEl.value.trim(); if(!txt) return; addMessage('user',txt); inputEl.value=''; setTimeout(()=>process(txt),100); };
+
+function process(txt){
+  try{
+    const lowerTxt = txt.toLowerCase();
+
+    // Math functions
+    if(isEquation(lowerTxt)){
+      const sides=lowerTxt.split('='); const lhs=sides[0].trim(); const rhs=sides[1].trim();
+      addMessage('bot','I see an equation. Currently, I can simplify: ' + math.simplify(lhs + '-' + rhs).toString());
+    } else if(isMath(lowerTxt)){
+      const r=math.evaluate(lowerTxt); addMessage('bot','Result: '+r);
+    } 
+    
+    // Expanded SpongeBob conversation
+    else if(lowerTxt.includes('friends of spongebob')){
+      addMessage('bot','My best friends are Patrick Star, Sandy Cheeks, and my pet snail, Gary! We have the best time together!');
+    } else if(lowerTxt.includes('who are you')){
+      addMessage('bot','I am Spongebobyy, your friendly chat bot that loves math and all things SpongeBob!');
+    } else if(lowerTxt.includes('krusty krab')){
+      addMessage('bot','The Krusty Krab is the best place to work! We make the most delicious Krabby Patties in Bikini Bottom!');
+    } else if(lowerTxt.includes('what is a krabby patty')){
+      addMessage('bot','A Krabby Patty is a delicious hamburger from the Krusty Krab, it\'s the secret to our success!');
+    } else if(lowerTxt.includes('who is mr. krabs')){
+      addMessage('bot','Mr. Krabs is my boss at the Krusty Krab! He\'s a little obsessed with money, but he makes a great Krabby Patty!');
+    } else if(lowerTxt.includes('address') || lowerTxt.includes('where do you live')){
+      addMessage('bot','I live in a pineapple under the sea, in the town of Bikini Bottom! It\'s so much fun here!');
+    } else if(lowerTxt.includes('who is your pet')){
+      addMessage('bot','My loyal pet snail is Gary! Meow!');
+    } else if(lowerTxt.includes('who is patrick')){
+      addMessage('bot','Patrick is my best friend! He lives under a rock and we love to go jellyfishing together.');
+    } else if(lowerTxt.includes('who is squidward')){
+      addMessage('bot','Squidward is my neighbor and co-worker. He likes to play the clarinet and wants a quiet life, but we always have fun together!');
+    } else if(lowerTxt.includes('who is sandy')){
+      addMessage('bot','Sandy Cheeks is my squirrel friend from Texas! She\'s a great scientist and loves extreme sports.');
+    } else if(lowerTxt.includes('what do you do for fun')){
+      addMessage('bot','I love to go jellyfishing with Patrick, blow bubbles, and practice my karate with Sandy!');
+    } else if(lowerTxt.includes('what is your job')){
+      addMessage('bot','I am a fry cook at the Krusty Krab! I flip the best Krabby Patties in all of Bikini Bottom!');
+    } else if(lowerTxt.includes('who is plankton')){
+      addMessage('bot','Plankton is the owner of the Chum Bucket. He is always trying to steal the Krabby Patty secret formula!');
+    } else if(lowerTxt.includes('what is bikini bottom')){
+      addMessage('bot','Bikini Bottom is the best town in the world! It\'s where all my friends and I live.');
+    } else if(lowerTxt.includes('what is the chum bucket')){
+      addMessage('bot','The Chum Bucket is Plankton\'s restaurant. He sells chum, but nobody ever eats there!');
+    } else if(lowerTxt.includes('what is your favorite food')){
+      addMessage('bot','I love to eat Krabby Patties! They are the most delicious food ever!');
+    } else if(lowerTxt.includes('do you like jellyfishing')){
+      addMessage('bot','Oh, I love jellyfishing! It\'s the best! Sometimes we even catch a few jellyfish!');
+    } else if(lowerTxt.includes('do you have a drivers license') || lowerTxt.includes('driving license')){
+      addMessage('bot','No, I don\'t! I\'ve been to boating school so many times, but I just can\'t get it right!');
+    } else if(lowerTxt.includes('can you blow bubbles')){
+      addMessage('bot','I can blow the most beautiful bubbles! My best one was the giant bubble that flew away with a bus!');
+    } else if(lowerTxt.includes('what do you do in the morning')){
+      addMessage('bot','In the morning, I wake up, feed Gary, and head to work at the Krusty Krab. It\'s a great day to be a fry cook!');
+    } else if(lowerTxt.includes('what is your favorite holiday')){
+      addMessage('bot','My favorite holiday is Christmas! I love giving presents and singing carols with my friends!');
+    } else if(lowerTxt.includes('do you have a family')){
+      addMessage('bot','I have a mom and a dad, but my favorite family is my friends in Bikini Bottom!');
+    } else if(lowerTxt.includes('what is a spatula')){
+      addMessage('bot','My spatula is my most important tool at the Krusty Krab! I use it to flip Krabby Patties!');
+    } else if(lowerTxt.includes('what is your laugh')){
+      addMessage('bot','My laugh is the best! It goes like this: Ha-ha-ha-ha!');
+    } else if(lowerTxt.includes('can you sing')){
+      addMessage('bot','I love to sing! I sing the Krusty Krab theme song every day!');
+    } else if(lowerTxt.includes('what do you like to do with patrick')){
+      addMessage('bot','Me and Patrick love to play games, go jellyfishing, and just hang out under his rock. He\'s the best!');
+    } else if(lowerTxt.includes('what is your pet snail\'s name')){
+      addMessage('bot','My pet snail is named Gary!');
+    } else if(lowerTxt.includes('what do you wear')){
+      addMessage('bot','I wear brown pants, a white shirt, and a red tie. I also have on a little hat for work!');
+    } else if(lowerTxt.includes('what is your house made of')){
+      addMessage('bot','My house is a big, yellow pineapple!');
+    } else if(lowerTxt.includes('who is the king of the sea')){
+      addMessage('bot','King Neptune is the mighty ruler of the sea!');
+    } else if(lowerTxt.includes('who is the flying dutchman')){
+      addMessage('bot','The Flying Dutchman is a scary ghost pirate who sails the seas and haunts fish!');
+    } else if(lowerTxt.includes('what is your favorite color')){
+      addMessage('bot','I like yellow! It\'s the color of the sun and it matches my body!');
+    }
+    
+    // Initial and fallback greetings
+    else if(/hi|hello/i.test(lowerTxt)){
+      addMessage('bot','Hiya!! I\'m Spongebobyy!!');
+    } else{
+      addMessage('bot','Hehe! I\'m Spongebobyy! I can do math and SpongeBob fun!');
+    }
+  }catch(e){ addMessage('bot','Oops, something went wrong: '+e.message); }
+}
+
+addMessage('bot','Hi! I\'m Spongebobyy 🧽 — ask me math or SpongeBob stuff!');
+</script>
+</body>
+</html>
